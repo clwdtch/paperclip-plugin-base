@@ -1,0 +1,31 @@
+{
+  "name": "paperclip-plugin-base",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Company-scoped knowledge base (the Base): users author files that agents consult by a stable slug, with full CRUD via agent tools and a management UI.",
+  "scripts": {
+    "build": "node ./esbuild.config.mjs",
+    "test": "node --test"
+  },
+  "paperclipPlugin": {
+    "manifest": "./dist/manifest.js",
+    "worker": "./dist/worker.js",
+    "ui": "./dist/ui/"
+  },
+  "keywords": [
+    "paperclip",
+    "plugin",
+    "base",
+    "knowledge-base",
+    "agent-tools"
+  ],
+  "author": "Plugin Machine",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@paperclipai/plugin-sdk": "*",
+    "esbuild": "*"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  }
+}

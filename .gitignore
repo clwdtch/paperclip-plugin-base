@@ -1,0 +1,12 @@
+# Dependencies (installed via `npm install` when rebuilding from source)
+node_modules/
+
+# The prebuilt bundles in dist/ ARE committed on purpose so the plugin installs
+# without a build step. If you prefer a build-on-clone workflow instead, delete
+# dist/ from the repo, uncomment the line below, and run `npm install && npm run
+# build` before installing.
+# dist/
+
+# Editor / OS noise
+*.log
+.DS_Store

@@ -1,0 +1,288 @@
+{
+  "id": "paperclip.base",
+  "apiVersion": 1,
+  "version": "0.2.0",
+  "displayName": "Base",
+  "description": "Company-scoped knowledge base: users author files that agents consult by a stable slug, with full CRUD via agent tools and a management UI.",
+  "author": "PluginEngineer",
+  "categories": [
+    "workspace",
+    "ui"
+  ],
+  "capabilities": [
+    "database.namespace.migrate",
+    "database.namespace.read",
+    "database.namespace.write",
+    "agents.read",
+    "agent.tools.register",
+    "skills.managed",
+    "ui.page.register",
+    "ui.sidebar.register"
+  ],
+  "database": {
+    "migrationsDir": "migrations",
+    "coreReadTables": [
+      "agents"
+    ]
+  },
+  "tools": [
+    {
+      "name": "base_list_files",
+      "displayName": "List Base files",
+      "description": "List or search the company knowledge base (the Base). Optional free-text query (matches title/slug/content) and tag filter. Returns each file's slug, title, tags, and updated_at — use it to discover the slug of a file to read.",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Free-text match on title/slug/content."
+          },
+          "tag": {
+            "type": "string",
+            "description": "Return only files carrying this tag."
+          },
+          "folderId": {
+            "type": "string",
+            "description": "Restrict to a folder id, or the literal 'unfiled' for root files with no folder."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Max rows (default 20)."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "base_get_file",
+      "displayName": "Get Base file",
+      "description": "Fetch a single Base file's full content (title, markdown body, tags, metadata) by slug or id. This is the primary path when an instruction/task cites a slug ('consulte a Base: <slug>').",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Stable slug of the file."
+          },
+          "id": {
+            "type": "string",
+            "description": "File UUID (alternative to slug)."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "base_create_file",
+      "displayName": "Create Base file",
+      "description": "Create a new Base file. title is required; slug is auto-derived from the title (and de-duplicated) unless an explicit slug is supplied.",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Required human title."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Optional explicit stable slug; auto-derived from title if omitted."
+          },
+          "content": {
+            "type": "string",
+            "description": "Markdown body. Defaults to empty."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Arbitrary JSON metadata."
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "base_update_file",
+      "displayName": "Update Base file",
+      "description": "Patch fields on an existing Base file (title, content, tags, metadata, folder_id) by slug or id. The slug is stable and is not changed by an update. Set folder_id to a folder id to move the file into that folder, or to null to move it back to the root.",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "patch": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "metadata": {
+                "type": "object"
+              },
+              "folder_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Move the file into this folder (must belong to the same company), or null to move it to the root."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "patch"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "base_delete_file",
+      "displayName": "Delete Base file",
+      "description": "Delete a Base file by slug or id.",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "base_create_folder",
+      "displayName": "Create Base folder",
+      "description": "Create a folder to group Base files. name is required; slug is auto-derived from the name (and de-duplicated) unless an explicit slug is supplied.",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Required human folder name."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Optional explicit stable slug; auto-derived from name if omitted."
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "base_list_folders",
+      "displayName": "List Base folders",
+      "description": "List the company Base folders. Returns each folder's id, slug, name, and the count of files it contains.",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "base_update_folder",
+      "displayName": "Rename Base folder",
+      "description": "Rename a Base folder (change its display name) by slug or id. The slug is stable and is not changed.",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "New folder name."
+          },
+          "patch": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "base_delete_folder",
+      "displayName": "Delete Base folder",
+      "description": "Delete a Base folder by slug or id. Files inside are NOT deleted — they are moved back to the root (no folder).",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ],
+  "skills": [
+    {
+      "skillKey": "using-the-base",
+      "displayName": "Using the Base",
+      "slug": "using-the-base",
+      "description": "How to consult and manage the company knowledge base by slug with the Base plugin tools.",
+      "markdown": "---\nname: using-the-base\ndescription: How to consult and manage the company knowledge base (the Base) with the plugin tools, and how users reference files by slug.\n---\n\n# Using the Base\n\nThe Base plugin owns a company-scoped **knowledge base** of files. Each file has\na **stable slug** — a short identifier that never changes — plus a title, a\nmarkdown body, and tags. Users cite that slug in an agent instruction or task:\n\n> consulte a Base: onboarding-checklist\n\nWhen an instruction/task references the Base by slug, **read that file first**\nbefore acting, so you use the canonical, up-to-date source instead of guessing.\n\n## Tools\n\nRead (the primary path — \"consult the Base\"):\n- `base_get_file` — return a file's full content by `slug` (or `id`). This is\n  what you call when an instruction cites a slug.\n- `base_list_files` — list/search files by free-text `query` and/or `tag`\n  (returns slug, title, tags, updated_at). Use it to discover the right slug.\n\nWrite:\n- `base_create_file` — create a file. `title` is required; the `slug` is\n  auto-derived from the title (and made unique) unless you pass an explicit one.\n- `base_update_file` — patch `title` / `content` / `tags` / `metadata` /\n  `folder_id` by `slug` or `id`. The slug itself is stable and is not changed\n  by an update.\n- `base_delete_file` — remove a file by `slug` or `id`.\n\n## Folders\n\nFiles can be grouped into flat (non-nested) folders. A file with no folder lives\nat the root. Folders have a stable per-company `slug` just like files.\n\n- `base_list_folders` — list folders (slug, name, file count).\n- `base_create_folder` — create a folder (`name` required; slug auto-derived).\n- `base_update_folder` — rename a folder (the slug stays stable).\n- `base_delete_folder` — delete a folder. Files inside are NOT deleted; they are\n  moved back to the root.\n- To move a file into or out of a folder, call `base_update_file` with\n  `patch.folder_id` set to the folder id (or `null` for the root).\n- `base_list_files` accepts a `folderId` filter (a folder id, or `unfiled`\n  for root files with no folder).\n\n## Referencing files\n\nTell users they can point any agent at a file with a phrase like\n\"consulte a Base: <slug>\". The slug is shown next to every file in the Base UI.\nAll files are scoped to your company — you can only read and write your own\ncompany's Base.\n"
+    }
+  ],
+  "entrypoints": {
+    "worker": "./dist/worker.js",
+    "ui": "./dist/ui"
+  },
+  "ui": {
+    "slots": [
+      {
+        "type": "page",
+        "id": "base",
+        "displayName": "Base",
+        "exportName": "BasePage",
+        "routePath": "base"
+      },
+      {
+        "type": "sidebar",
+        "id": "base-link",
+        "displayName": "Base",
+        "exportName": "BaseSidebar"
+      }
+    ]
+  }
+}
